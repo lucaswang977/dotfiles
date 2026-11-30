@@ -538,8 +538,14 @@ require('lazy').setup({
       'folke/lazydev.nvim',
     },
     opts = {
+      -- VS Code style: Tab/S-Tab cycle the menu, Enter confirms the selected item
+      -- (or inserts a newline if nothing is selected), <C-e> cancels.
       keymap = {
-        preset = 'super-tab',
+        preset = 'enter',
+        ['<Tab>'] = { 'select_next', 'snippet_forward', 'fallback' },
+        ['<S-Tab>'] = { 'select_prev', 'snippet_backward', 'fallback' },
+        -- <C-space> is usually grabbed by the IME (fcitx5/ibus), so use <C-j> to trigger manually
+        ['<C-j>'] = { 'show', 'show_documentation', 'hide_documentation' },
       },
 
       appearance = {
@@ -547,6 +553,8 @@ require('lazy').setup({
       },
 
       completion = {
+        -- Don't preselect the first item, otherwise Enter would always accept it
+        list = { selection = { preselect = false } },
         documentation = { auto_show = false, auto_show_delay_ms = 500 },
       },
 
