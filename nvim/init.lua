@@ -512,6 +512,58 @@ require('lazy').setup({
     },
   },
 
+  -- Extensible hover: LSP, diagnostics, man pages, ... as sources you can cycle through.
+  --  K        open hover (cursor must move away to dismiss it, `q` closes it when focused)
+  --  gK       jump into the hover window (then scroll with <C-f>/<C-b>/<C-d>/<C-u>)
+  --  <C-p/n>  previous / next source
+  {
+    'lewis6991/hover.nvim',
+    keys = {
+      {
+        'K',
+        function()
+          require('hover').open()
+        end,
+        desc = 'Hover: open',
+      },
+      {
+        'gK',
+        function()
+          require('hover').enter()
+        end,
+        desc = 'Hover: enter window',
+      },
+      {
+        '<C-p>',
+        function()
+          require('hover').switch 'previous'
+        end,
+        desc = 'Hover: previous source',
+      },
+      {
+        '<C-n>',
+        function()
+          require('hover').switch 'next'
+        end,
+        desc = 'Hover: next source',
+      },
+    },
+    config = function()
+      require('hover').config {
+        providers = {
+          'hover.providers.diagnostic',
+          'hover.providers.lsp',
+          'hover.providers.man',
+          -- 'hover.providers.dictionary' is left out on purpose: it sends the word
+          -- under the cursor to api.dictionaryapi.dev via curl.
+        },
+        -- hover.nvim defaults to a 'single' border, so set it explicitly
+        preview_opts = { max_width = 80, max_height = 20 },
+        title = true,
+      }
+    end,
+  },
+
   -- Performant, batteries-included completion plugin for Neovim
   {
     'saghen/blink.cmp',
