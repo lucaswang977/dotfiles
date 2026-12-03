@@ -8,7 +8,7 @@ in
   home.username = username;
   home.homeDirectory = homeDirectory;
 
-  home.stateVersion = "25.11";
+  home.stateVersion = "26.11";
 
   xdg.enable = true;
 
