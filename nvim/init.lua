@@ -654,35 +654,36 @@ require('lazy').setup({
   -- based on it.
   {
     'nvim-treesitter/nvim-treesitter',
-    branch = 'master', -- Back to safety!
+    branch = 'main',
+    lazy = false, -- main branch does not support lazy-loading
     build = ':TSUpdate',
     config = function()
-      -- We go back to using the '.configs' module
-      local status_ok, configs = pcall(require, 'nvim-treesitter.configs')
-      if not status_ok then
-        return
-      end
+      local ts = require 'nvim-treesitter'
+      ts.setup {}
 
-      ---@diagnostic disable-next-line: missing-fields
-      configs.setup {
-        ensure_installed = {
-          'bash',
-          'c',
-          'dart',
-          'diff',
-          'html',
-          'lua',
-          'luadoc',
-          'markdown',
-          'markdown_inline',
-          'query',
-          'vim',
-          'vimdoc',
-          'yaml',
-        },
-        auto_install = true,
-        highlight = { enable = true }, -- Let the plugin handle highlights again
+      -- Replaces `ensure_installed` (async, no-op for parsers already installed)
+      ts.install {
+        'bash', 'c', 'dart', 'diff', 'html', 'lua', 'luadoc',
+        'markdown', 'markdown_inline', 'query', 'rust', 'vim', 'vimdoc', 'yaml',
       }
+
+      vim.api.nvim_create_autocmd('FileType', {
+        callback = function(args)
+          local lang = vim.treesitter.language.get_lang(args.match)
+          if not lang then
+            return
+          end
+          if vim.tbl_contains(ts.get_installed(), lang) then
+            pcall(vim.treesitter.start, args.buf, lang)
+          elseif vim.tbl_contains(ts.get_available(), lang) then
+            ts.install(lang):await(function()
+              if vim.api.nvim_buf_is_valid(args.buf) then
+                pcall(vim.treesitter.start, args.buf, lang)
+              end
+            end)
+          end
+        end,
+      })
     end,
   },
   -- Show code context like context.vim
