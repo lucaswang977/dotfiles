@@ -41,6 +41,25 @@ vim.o.timeoutlen = 300
 vim.opt.swapfile = false
 -- Use schedule for clipboard to prevent startup delay
 vim.schedule(function()
+  -- ChromeOS (Sommelier): wl-clipboard hangs and xclip alone won't sync to ChromeOS;
+  -- copy via OSC 52 + xclip, paste via xclip.
+  if vim.env.SOMMELIER_VERSION and vim.env.DISPLAY and vim.fn.executable 'xclip' == 1 then
+    local osc52 = require 'vim.ui.clipboard.osc52'
+    local function copy(reg, sel)
+      return function(lines, regtype)
+        osc52.copy(reg)(lines, regtype)
+        vim.fn.system({ 'sh', '-c', 'xclip -in -selection ' .. sel .. ' >/dev/null 2>&1' }, lines)
+      end
+    end
+    vim.g.clipboard = {
+      name = 'osc52-xclip-chromeos',
+      copy = { ['+'] = copy('+', 'clipboard'), ['*'] = copy('*', 'primary') },
+      paste = {
+        ['+'] = { 'xclip', '-o', '-selection', 'clipboard' },
+        ['*'] = { 'xclip', '-o', '-selection', 'primary' },
+      },
+    }
+  end
   vim.o.clipboard = 'unnamedplus'
 end)
 
